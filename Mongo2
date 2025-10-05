@@ -1,0 +1,78 @@
+// Student Management System using Node.js, Express, and MongoDB
+
+const express = require("express");
+const mongoose = require("mongoose");
+const bodyParser = require("body-parser");
+
+const app = express();
+app.use(bodyParser.json());
+
+// 1️⃣ Connect to MongoDB
+mongoose
+  .connect("mongodb://127.0.0.1:27017/studentDB", {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch((err) => console.log("❌ Connection Error:", err));
+
+// 2️⃣ Define Student Schema and Model
+const studentSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  age: { type: Number, required: true },
+  course: { type: String, required: true },
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+// 3️⃣ CRUD Operations
+
+// ➕ Create new student
+app.post("/students", async (req, res) => {
+  try {
+    const student = new Student(req.body);
+    const savedStudent = await student.save();
+    res.status(201).json(savedStudent);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// 📖 Read all students
+app.get("/students", async (req, res) => {
+  try {
+    const students = await Student.find();
+    res.json(students);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ✏️ Update student by ID
+app.put("/students/:id", async (req, res) => {
+  try {
+    const updatedStudent = await Student.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    res.json(updatedStudent);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// 🗑️ Delete student by ID
+app.delete("/students/:id", async (req, res) => {
+  try {
+    await Student.findByIdAndDelete(req.params.id);
+    res.json({ message: "Student deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 4️⃣ Start Server
+app.listen(3000, () => {
+  console.log("🚀 Server running on http://localhost:3000");
+});
